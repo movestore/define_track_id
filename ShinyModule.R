@@ -51,13 +51,15 @@ listIds <- function(ids) {
 }
 
 # The new track ID of every location: the values of the selected attribute.
-# Make sure each new track contains only one animal; the App does not check this.
+# Also counts unused factor levels (e.g. all ring IDs of the whole Movebank study),
+# which are removed when the attribute is applied.
 planTrackIds <- function(data, attr) {
   values <- attributeValues(data, attr)
   if (is.null(values)) {
     stop('"', attr, '" is not an attribute of the data.', call. = FALSE)
   }
-  list(values = values, ids = as.character(values))
+  unusedLevels <- if (is.factor(values)) nlevels(values) - length(unique(values[!is.na(values)])) else 0
+  list(values = values, ids = as.character(values), unusedLevels = unusedLevels)
 }
 
 # new tracks that contain locations of more than one individual, as a named list
@@ -119,6 +121,16 @@ setTrackId <- function(data, attr, plan) {
   nMissing <- sum(is.na(plan$values))
   if (nMissing > 0) {
     stop('"', attr, '" has no value in ', nMissing, " location(s). Every location needs a value to define its track.", call. = FALSE)
+  }
+  # remove unused factor levels, so following Apps only see the tracks that exist
+  if (plan$unusedLevels > 0) {
+    if (attr %in% names(mt_track_data(data))) {
+      trk <- mt_track_data(data)
+      trk[[attr]] <- droplevels(trk[[attr]])
+      data <- mt_set_track_data(data, trk)
+    } else {
+      data[[attr]] <- droplevels(data[[attr]])
+    }
   }
   res <- mt_set_track_id(data, attr)
   # locations must be grouped by track and ordered by time within each track
@@ -235,6 +247,9 @@ shinyModule <- function(input, output, session, data) {
       plan <- planTrackIds(data, attr)
       res <- setTrackId(data, attr, plan)
       logger.info(paste0("The track ID is now defined by '", attr, "' (", length(unique(mt_track_id(res))), " tracks)."))
+      if (plan$unusedLevels > 0) {
+        logger.info(paste0("Removed ", plan$unusedLevels, " unused value(s) from the possible values of '", attr, "'."))
+      }
       mixed <- mixedTracks(data, plan$ids)
       if (length(mixed) > 0) {
         logger.warn(paste0("Track(s) with more than one individual: ", paste(names(mixed), collapse = ", ")))
@@ -279,6 +294,12 @@ shinyModule <- function(input, output, session, data) {
       h4("Result"),
       div(style = paste0("background:", colour, "; padding: 10px; border-radius: 4px;"), text),
       if (!is.null(warning)) p(style = "color: red; font-weight: bold; margin-top: 0.5em;", warning),
+      if (identical(res$status, "ok") && res$plan$unusedLevels > 0) {
+        p(style = "color: #555; margin-top: 0.5em;",
+          paste0("Note: besides the ", length(unique(res$plan$ids)), " value(s) in your data, '", attr, "' listed ",
+                 res$plan$unusedLevels, " more possible value(s) that do not occur in the data (e.g. from the whole Movebank study). ",
+                 "These unused values were removed, so following Apps only see the ", length(unique(res$plan$ids)), " track(s) that exist."))
+      },
       if (!is.null(tbl)) {
         tagList(
           tableOutput(ns("summaryTable")),
