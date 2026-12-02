@@ -2,44 +2,53 @@
 
 MoveApps
 
-Github repository: github.com/movestore/define_track_id
+Github repository: *github.com/movestore/define_track_id*
 
 ## Description
-Tracks can be joined or split choosing any attribute present in the dataset.
+Tracks can be joined or split by choosing any suitable attribute present in the dataset to define the track ID.
 
 ## Documentation
-The track ID is what defines each track. If you have downloaded the data from Movebank with the Movebank App, than by default each track will correspond to a deployment. One animal can have several deployments, and mostly it makes sense to separate them into different tracks, as there might be large gaps between these deployments. With this App you can:
+The track ID defines which locations belong to the same track. If the data were downloaded from Movebank with the Movebank App, by default each track corresponds to a deployment. One animal can have several deployments, and mostly it makes sense to keep them as separate tracks, as there might be large gaps between these deployments. With this App you can:
 
-(1) join several tracks into one, e.g. by choosing the individual_local_identifier, which will join all tracks of the same individual into one (keep in mind the possible gaps). Make sure you always join tracks in a way that data within a track only correspond to one individual.
+(1) **join** several tracks into one, e.g. by choosing `individual_local_identifier`, which joins all tracks of the same individual into one (keep in mind the possible gaps). Make sure you always join tracks in a way that the data within a track correspond to only one individual.
 
-(2) split one track into multiple tracks by using an attribute (also those created in another App) which has assigned to each location a season, behavioural state, etc (be aware that this could create an extreme large number of tracks).
+(2) **split** one track into several tracks by using an attribute (also one created in another App) which assigns to each location e.g. a season or a behavioural state (be aware that this can create a very large number of tracks).
 
+The App shows the attribute currently defining the tracks with its track IDs, and for the selected attribute the track IDs that will be created. Long lists are shortened to the first 50 IDs; the total number is always shown.
 
+### Application scope
+#### Generality of App usability
+This App was developed for any taxonomic group.
 
-### Input data
-move2_loc
+#### Required data properties
+The App should work for any kind of (location) data. The attribute used to define the tracks must have a value in every location.
 
-### Output data
-move2_loc
+### Input type
+`move2::move2_loc`
+
+### Output type
+`move2::move2_loc`
 
 ### Artefacts
 none
 
 ### Settings
+`Select attribute that will define the track ID` (attributeLnew): all track and location attributes that can define tracks (text or whole numbers without units), grouped into "Track attributes" and "Location attributes". It is possible to type in the field to search. Default: empty (the tracks remain unchanged).
 
-`Attribute currently defining the tracks`: displays the names of the current track IDs. "n" displays the number of current tracks.
+`Apply selected attribute` (gobttn): click to redefine the tracks with the selected attribute. The data only change when this button is clicked. When the settings have been stored ("Store settings"), the stored attribute is applied automatically in future Workflow runs.
 
-`Select attribute that will define the track Id`: displays the names of the selected track IDs. "n" displays the number of tracks that will be created.
+After applying, a **Result** box shows what happened: whether the current tracks were joined, split or regrouped, how many new tracks were created, and that this data is passed on to the next App. A table lists each new track with its number of locations, the current track(s) it contains and, if the data contain `individual_local_identifier`, the number of animals in it. A warning is shown if a new track contains locations of more than one animal.
 
-`Apply selected attribute`: click to apply the selected attribute to redefine the track IDs.
+### Changes in output data
+The track ID of the data is redefined by the selected attribute. If a track attribute is selected, it is also added to the location data. If the new tracks are not grouped or not ordered by time, the locations are sorted by track and timestamp, as required by `move2`. No locations are removed or changed.
 
-`Store settings`: click to store the current settings of the app for future workflow runs
+If no attribute is selected, the input data remains unchanged.
 
-### Most common errors
-The selected attribute needs to be a number or a character. Other formats like timestamps, or attributes that have units like e.g. weight, battery voltage, will give an error.
+### Errors and null handling
+**Setting `Select attribute that will define the track ID`:** if the selected attribute has no value in some locations, a red message is shown and the input data are passed on unchanged. Only attributes that can define tracks are offered; timestamps, logical values, decimal numbers and attributes with units (e.g. weight, battery voltage) are not listed.
 
-If the attribute selected joins tracks that correspond to several individuals, this will cause error in following Apps, or will produce misinforming results.
+**Common error:** if the selected attribute joins locations of several individuals into one track, following Apps will fail or produce misleading results.
 
-### Null or error handling
-
-
+### Technical details
+- The track ID is set with `move2::mt_set_track_id()`.
+- After setting the track ID, the locations are ordered by track and timestamp if needed, so the output is a valid `move2` object for subsequent Apps.

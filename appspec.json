@@ -4,9 +4,7 @@
   "dependencies": {
     "R": [
       {"name": "shiny"},
-      {"name": "move2"},
-      {"name": "sf"},
-      {"name": "dplyr"}
+      {"name": "move2"}
     ]
   },
   "license": {
@@ -17,7 +15,8 @@
     "track id",
     "join tracks",
     "split tracks",
-    "define track"
+    "define track",
+    "shiny"
   ],
   "people": [
     {
