@@ -272,12 +272,11 @@ shinyModule <- function(input, output, session, data) {
     res <- result()
     if (is.null(res$status)) return(NULL)
     attr <- applied()$attr
-    how <- if (identical(applied()$how, "stored")) " (applied from the stored settings)" else ""
     text <- switch(res$status,
       empty = "No attribute was selected. The tracks are unchanged and the data are passed on unchanged.",
       same = paste0("'", attr, "' already defines the tracks. Nothing was changed."),
       error = paste0("'", attr, "' could not be applied. ", res$message),
-      ok = paste0("The tracks are now defined by '", attr, "'", how, ". ", describeChange(data, res$plan$ids),
+      ok = paste0("The tracks are now defined by '", attr, "'. ", describeChange(data, res$plan$ids),
                   " This data is passed on to the next App."))
     colour <- if (res$status == "ok") "#dff0d8" else if (res$status == "error") "#f2dede" else "#f5f5f5"
     tbl <- summaryTable()
@@ -294,12 +293,6 @@ shinyModule <- function(input, output, session, data) {
       h4("Result"),
       div(style = paste0("background:", colour, "; padding: 10px; border-radius: 4px;"), text),
       if (!is.null(warning)) p(style = "color: red; font-weight: bold; margin-top: 0.5em;", warning),
-      if (identical(res$status, "ok") && res$plan$unusedLevels > 0) {
-        p(style = "color: #555; margin-top: 0.5em;",
-          paste0("Note: besides the ", length(unique(res$plan$ids)), " value(s) in your data, '", attr, "' listed ",
-                 res$plan$unusedLevels, " more possible value(s) that do not occur in the data (e.g. from the whole Movebank study). ",
-                 "These unused values were removed, so following Apps only see the ", length(unique(res$plan$ids)), " track(s) that exist."))
-      },
       if (!is.null(tbl)) {
         tagList(
           tableOutput(ns("summaryTable")),

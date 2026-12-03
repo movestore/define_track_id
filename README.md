@@ -24,7 +24,7 @@ Each track must contain the locations of only one animal. If the data contain th
 This App was developed for any taxonomic group.
 
 #### Required data properties
-The App works with any location data. The attribute used to define the tracks must have a value in every location. The warning about tracks that combine several animals is only shown if the data contain the attribute `individual_local_identifier` (the animal ID of Movebank).
+The App works with any location data. The attribute used to define the tracks must have a value in every location.
 
 ### Input type
 `move2::move2_loc`
@@ -36,33 +36,19 @@ The App works with any location data. The attribute used to define the tracks mu
 none
 
 ### Settings
-`Select attribute that will define the track ID`: all track and location attributes that can define tracks, i.e. text or whole numbers without units, grouped into "Track attributes" and "Location attributes". Attributes with units, timestamps, decimal numbers and TRUE/FALSE values are not listed. It is possible to type in the field to search. Default: empty (the tracks remain unchanged).
+`Select attribute that will define the track ID`: all track and location attributes that can define tracks, i.e. text or whole numbers without units, grouped into "Track attributes" and "Location attributes". Attributes with units, timestamps, decimal numbers and TRUE/FALSE values are not listed.
 
-`Apply selected attribute`: click to redefine the tracks with the selected attribute. The data only change when this button is clicked. If the settings have been stored, the stored attribute is applied automatically in future Workflow runs.
+`Apply selected attribute`: click to redefine the tracks with the selected attribute. The data only change when this button is clicked.
 
 ### Changes in output data
-The tracks are redefined by the selected attribute, which becomes the track ID of the data:
-
-- If a track attribute is selected, it is also added to every location. The attribute that defined the tracks before is kept as a location attribute.
-- When tracks are joined, the track information (e.g. tag, deployment, animal attributes) of all joined tracks is combined; attributes that differ between the joined tracks then contain several values for the new track.
-- If the selected attribute has a list of possible values that do not occur in the data (e.g. all ring IDs of the whole Movebank study), these unused values are removed, so following Apps only see the tracks that exist. This is reported in the result box.
-- If needed, the locations are sorted by track and time.
-
-No locations are removed and no values of the locations are changed. If no attribute is applied, or the selected attribute already defines the tracks, the data remain unchanged.
+The selected attribute becomes the track ID. When tracks are joined, their track information is combined. No locations are removed or changed. If no attribute is applied, the data remain unchanged.
 
 ### Errors and null handling
-**Missing values:** if the selected attribute has no value in some locations, it cannot define the tracks. A red message is shown and the input data are passed on unchanged.
+**Missing values:** if the selected attribute has no value in some locations, a red message is shown and the data are passed on unchanged.
 
-**Stored attribute not in the data:** if the stored attribute does not exist in the data of a later Workflow run, a red message is shown and the input data are passed on unchanged.
-
-**Several animals in one track (most common error):** if the selected attribute combines locations of different animals into one track (e.g. choosing `sex` when there are several females), this will cause errors in following Apps, or will produce misleading results. If the data contain `individual_local_identifier`, a red warning names the affected tracks and animals. The data are still passed on; choose another attribute. Without `individual_local_identifier` the App cannot detect this; check the column "Current track(s) included" of the result table.
-
-**Very many tracks:** splitting by an attribute with many different values creates many tracks, which can make following Apps slow. The lists on screen show the first 50 track IDs and the total number.
+**Several animals in one track:** this will cause errors in following Apps, or will produce misleading results. If the data contain `individual_local_identifier`, a red warning names the affected tracks; otherwise check the result table.
 
 ### Technical details
-- The track ID is set with `move2::mt_set_track_id()`. Attributes of class character, factor, integer or integer64 without units can be used.
-- Values of track attributes are assigned to each location through the current track ID.
-- Unused factor levels of the new track ID are dropped (`droplevels()`), in the location data and the track data.
-- If the locations are not grouped by track or not ordered by time after setting the new track ID, they are ordered by track and timestamp, so the output is a valid `move2` object.
-- Tracks combining several animals are detected by counting the different values of `individual_local_identifier` within each new track.
-- When the App starts with stored settings, the stored attribute is applied without clicking the button; the click count of the button is not stored.
+- The track ID is set with `move2::mt_set_track_id()`.
+- Unused factor levels of the new track ID are dropped.
+- If needed, locations are ordered by track and time.
