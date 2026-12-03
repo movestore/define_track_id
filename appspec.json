@@ -4,9 +4,7 @@
   "dependencies": {
     "R": [
       {"name": "shiny"},
-      {"name": "move2"},
-      {"name": "sf"},
-      {"name": "dplyr"}
+      {"name": "move2"}
     ]
   },
   "license": {
@@ -17,7 +15,8 @@
     "track id",
     "join tracks",
     "split tracks",
-    "define track"
+    "define track",
+    "shiny"
   ],
   "people": [
     {
@@ -27,6 +26,16 @@
       "email": "ascharf@ab.mpg.de",
       "roles": ["author", "creator"],
       "orcid": "0000-0002-3357-8533",
+      "affiliation": "Max-Planck-Institute of Animal Behavior",
+      "affiliationRor": "https://ror.org/026stee22"
+    },
+    {
+      "firstName": "Nafiseh",
+      "middleInitials": null,
+      "lastName": "Tavakol",
+      "email": "ntavakol@ab.mpg.de",
+      "roles": ["contributor"],
+      "orcid": "0000-0003-3674-4784",
       "affiliation": "Max-Planck-Institute of Animal Behavior",
       "affiliationRor": "https://ror.org/026stee22"
     }
